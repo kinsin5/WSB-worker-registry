@@ -47,3 +47,15 @@ the CLI has loaded ZIP:
 
 ```powershell
 php -m | findstr /i zip
+```
+
+
+### Docs
+
+#### Factory:
+https://laravel.com/framework/docs/12.x/eloquent-factories#defining-model-factories
+
+`php artisan make:factory WorkEntry`
+
+#### running migration again with fresh seed
+php artisan migrate:fresh --seed

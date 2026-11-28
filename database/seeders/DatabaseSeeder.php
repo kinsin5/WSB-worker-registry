@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\WorkEntry;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,20 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
+        $employee = User::factory()->create([
             'name' => 'user1',
             'email' => 'user@wp.pl',
             'password' => 'haslohaslo',
             'role' => 'employee',
         ]);
 
-        User::factory()->create([
+        $supervisor = User::factory()->create([
             'name' => 'supervisor1',
             'email' => 'super@wp.pl',
             'password' => 'haslohaslo',
             'role' => 'supervisor',
         ]);
-        User::factory()->create([
+        $admin = User::factory()->create([
             'name' => 'admin',
             'email' => 'admin@wp.pl',
             'password' => 'haslohaslo',
@@ -37,9 +38,14 @@ class DatabaseSeeder extends Seeder
 
         User::factory(10)->create();
 
-        // User::factory()->create([
-        //     'name' => fake('pl_PL')->name(),
-        //     'email' => 'test@example.com',
-        // ]);
+        User::factory()->create([
+            'name' => fake('pl_PL')->name(),
+            'email' => 'test@example.com',
+        ]);
+
+        WorkEntry::factory(10)->create([
+            'user_id' => $employee->id,
+            'created_by' => $supervisor->id,
+        ]);
     }
 }

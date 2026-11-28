@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkEntryController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -42,19 +43,31 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:employee')->get('/employee', [HomeController::class, 'employee'])
         ->name('dashboard.employee');
-
+    
+    //CREATE
     Route::post('/admin/users', [UserController::class, 'store'])
         ->middleware('role:admin')
         ->name('users.store');
     Route::post('/admin/users/delete', [UserController::class, 'destroy' ])
         ->middleware('role:admin')
         ->name('users.destroy');
+    //EDIT
     Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])
         ->middleware('role:admin')
         ->name('users.edit');
+
     Route::put('/admin/users/{user}', [UserController::class, 'update'])
         ->middleware('role:admin')
         ->name('users.update');
+
+    //REGISTER
+    Route::get('/supervisor/work_entry', [WorkEntryController::class, 'list'])
+        ->middleware('role:supervisor')
+        ->name('work_entry.list');
+
+    Route::post('/supervisor/work_entry/create', [WorkEntryController::class, 'create'])
+        ->middleware('role:supervisor')
+        ->name('work_entry.create');
 });
 
 /*

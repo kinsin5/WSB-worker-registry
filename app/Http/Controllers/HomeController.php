@@ -60,8 +60,9 @@ class HomeController extends Controller
         );
     }
 
-    public function supervisor(): View
-    {
+    public function supervisor(Request $request): View
+    {   
+        
         return $this->dashboard(
             'Panel przełożonego',
             'Rejestruj godziny pracy pracowników i kontroluj bieżącą ewidencję.',

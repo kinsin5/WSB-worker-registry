@@ -90,7 +90,7 @@ Cel: zrealizować obowiązkowy CRUD użytkowników.
 - [x] Wyszukiwanie po imieniu lub adresie e-mail.
 - [X] Widok szczegółów użytkownika.
 - [X] Tworzenie konta pracownika albo supervisora.
-- [ ] Edycja imienia, e-maila, roli i statusu konta.
+- [X] Edycja imienia, e-maila, roli i statusu konta.
 - [ ] Zmiana/reset hasła bez wyświetlania starego hasła.
 - [ ] Usuwanie lub — bezpieczniej — dezaktywacja konta.
 
