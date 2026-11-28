@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\WorkEntry;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,9 +35,11 @@ class HomeController extends Controller
         };
     }
 
+    /**
+     * Administrator dashboard.
+     */
     public function admin(Request $request): View
     {
-
         $search = $request->string('search')->trim()->value();
 
         $users = User::query()
@@ -60,40 +63,129 @@ class HomeController extends Controller
         );
     }
 
+    /**
+     * Supervisor dashboard.
+     */
     public function supervisor(): View
     {
-        return $this->dashboard(
-            'Panel przełożonego',
-            'Rejestruj godziny pracy pracowników i kontroluj bieżącą ewidencję.',
-            'fas fa-user-clock',
-            $this->getUserCount()
-        );
+        $monthEntries = WorkEntry::query()
+            ->whereYear('work_date', now()->year)
+            ->whereMonth('work_date', now()->month);
+
+        $latestEntries = WorkEntry::with([
+            'employee:id,name',
+            'creator:id,name',
+        ])
+            ->latest('work_date')
+            ->limit(5)
+            ->get();
+
+        return view('adminLte.dashboard', [
+            'dashboardTitle' => 'Panel przełożonego',
+            'dashboardMessage' => 'Zarządzaj ewidencją czasu pracy i kontroluj godziny pracowników.',
+            'dashboardIcon' => 'fas fa-user-clock',
+
+            'userCount' => $this->getUserCount(),
+            'users' => null,
+            'roleLabel' => 'Przełożony',
+
+            'employeeCount' => User::where('role', User::ROLE_EMPLOYEE)->count(),
+            'supervisorCount' => User::where('role', User::ROLE_SUPERVISOR)->count(),
+            'adminCount' => User::where('role', User::ROLE_ADMIN)->count(),
+
+            'monthlyHours' => (clone $monthEntries)->sum('hours'),
+            'monthlyEntriesCount' => (clone $monthEntries)->count(),
+
+            'latestEntries' => $latestEntries,
+        ]);
     }
 
+    /**
+     * Employee dashboard.
+     */
     public function employee(): View
     {
-        return $this->dashboard(
-            'Panel pracownika',
-            'Przeglądaj własną historię pracy oraz komentarze do wpisów.',
-            'fas fa-id-badge',
-            $this->getUserCount()
-        );
+        $userId = auth()->id();
+
+        $monthEntries = WorkEntry::query()
+            ->where('user_id', $userId)
+            ->whereYear('work_date', now()->year)
+            ->whereMonth('work_date', now()->month);
+
+        $latestEntries = WorkEntry::with([
+            'creator:id,name',
+            'comments.author:id,name',
+        ])
+            ->where('user_id', $userId)
+            ->orderByDesc('work_date')
+            ->limit(5)
+            ->get();
+
+        return view('adminLte.dashboard', [
+            'dashboardTitle' => 'Panel pracownika',
+            'dashboardMessage' => 'Sprawdzaj swoją historię pracy, przepracowane godziny i komentarze.',
+            'dashboardIcon' => 'fas fa-id-badge',
+
+            'userCount' => $this->getUserCount(),
+            'users' => null,
+            'roleLabel' => 'Pracownik',
+
+            'employeeCount' => User::where('role', User::ROLE_EMPLOYEE)->count(),
+            'supervisorCount' => User::where('role', User::ROLE_SUPERVISOR)->count(),
+            'adminCount' => User::where('role', User::ROLE_ADMIN)->count(),
+
+            'monthlyHours' => (clone $monthEntries)->sum('hours'),
+            'monthlyEntriesCount' => (clone $monthEntries)->count(),
+
+            'latestEntries' => $latestEntries,
+        ]);
     }
 
-    private function dashboard(string $title, string $message, string $icon,
-        ?int $usercount = null, $users = null): View
-    {
+    /**
+     * Shared dashboard data for administrator.
+     */
+    private function dashboard(
+        string $title,
+        string $message,
+        string $icon,
+        ?int $usercount = null,
+        $users = null
+    ): View {
+        $monthEntries = WorkEntry::query()
+            ->whereYear('work_date', now()->year)
+            ->whereMonth('work_date', now()->month);
+
+        $latestEntries = WorkEntry::with([
+            'employee:id,name',
+            'creator:id,name',
+            'comments.author:id,name',
+        ])
+            ->latest('work_date')
+            ->limit(5)
+            ->get();
+
         return view('adminLte.dashboard', [
             'dashboardTitle' => $title,
             'dashboardMessage' => $message,
             'dashboardIcon' => $icon,
+
             'userCount' => $usercount ?? $this->getUserCount(),
             'users' => $users,
+
             'roleLabel' => match (auth()->guard()->user()->role) {
                 User::ROLE_ADMIN => 'Administrator',
                 User::ROLE_SUPERVISOR => 'Przełożony',
                 default => 'Pracownik',
             },
+
+            'employeeCount' => User::where('role', User::ROLE_EMPLOYEE)->count(),
+            'supervisorCount' => User::where('role', User::ROLE_SUPERVISOR)->count(),
+            'adminCount' => User::where('role', User::ROLE_ADMIN)->count(),
+
+            'monthlyHours' => (clone $monthEntries)->sum('hours'),
+            'monthlyEntriesCount' => (clone $monthEntries)->count(),
+
+            'latestEntries' => $latestEntries,
         ]);
     }
 
